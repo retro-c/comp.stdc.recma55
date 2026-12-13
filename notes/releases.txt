@@ -23,3 +23,4 @@ Version 01.01.00:
 - Fixed wrong parsing of TAB parenthesis.
 - Fixed wrong processing of tailing commas in PRINT statements.
 - Fixed missing reset of output column on line input.
+- Removed additional space if numeric zero is printed.
