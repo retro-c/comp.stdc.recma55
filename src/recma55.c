@@ -125,7 +125,7 @@
 
 
 #define RECMA55_COPYRIGHT                 "Copyright (c) 2026 Ingo Boehmer <ingo@retro-leisure.net>"
-#define RECMA55_VERSION                   "1.1!0 (dev)"
+#define RECMA55_VERSION                   "1.1.0"
 
 #define RECMA55_INPUT_PROMPT              "? "
 
