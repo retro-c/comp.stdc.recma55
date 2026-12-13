@@ -912,7 +912,7 @@ static RECMA55_UINT L_PrintNum(RECMA55_UINT outputCol, RECMA55_NUM num)
 		
 		if (sBuf[1] == '0')
 		{
-			sprintf(sBuf, " 0 ");  /* avoid negative zeros */
+			sprintf(sBuf, " 0");  /* avoid negative zeros */
 		}
 		else
 		{
