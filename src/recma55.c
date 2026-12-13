@@ -13,7 +13,7 @@
  *
  *  Repository:    <http://source.retro-c.net/comp.stdc.recma55>
  *  File:          /src/recma55.c//
- *  Version:       01.01!00
+ *  Version:       01.01.00
  *  Environments:  C90, ASCII-CP
  *  Compliance:    Retro-Frame 1.1
  *  License:       MIT
@@ -2877,6 +2877,8 @@ static RECMA55_BOOL L_Input(struct RECMA55_RUN_CTX *pCtx, struct RECMA55_PARAM_V
 	}
 	while (sErrMsg != NULL);
 	
+	pCtx->outputCol = 0;
+	
 	return 1;
 }
 
@@ -3971,8 +3973,6 @@ static RECMA55_STATE RECMA55_ExecStatementPRINT(struct RECMA55_RUN_CTX *pCtx)
 		return RECMA55_STATE_CONTINUE;
 	}
 	
-	pCtx->outputCol = L_PrintComma(pCtx->outputCol, pParam->commaCount);
-	
 	for (pItem = pParam->pItemList;  pItem != NULL; pItem = pItem->pNext)
 	{
 		pCtx->outputCol = L_PrintComma(pCtx->outputCol, pItem->commaCount);
@@ -4125,10 +4125,11 @@ static RECMA55_BOOL RECMA55_BuildStatementPRINT(struct RECMA55_LOAD_CTX *pCtx, s
 				return 0;
 			}
 			
-			while (pCtx->sLine[pos] == ' ')
+			do
 			{
 				++pos;
 			}
+			while (pCtx->sLine[pos] == ' ');
 			
 			(*ppItem)->pExpr = L_ParseExpr(pCtx, &pos, RECMA55_EXPR_MODE_NUM, NULL, pLine->sLineNum);
 			
@@ -4143,10 +4144,11 @@ static RECMA55_BOOL RECMA55_BuildStatementPRINT(struct RECMA55_LOAD_CTX *pCtx, s
 				return 0;
 			}
 			
-			while (pCtx->sLine[pos] == ' ')
+			do
 			{
 				++pos;
 			}
+			while (pCtx->sLine[pos] == ' ');
 		}
 		else
 		{
