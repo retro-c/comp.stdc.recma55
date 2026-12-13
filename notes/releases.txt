@@ -1,0 +1,25 @@
+
+RECMA55 RELEASES
+===============================================================================
+
+
+Relase history
+-------------------------------------------------------------------------------
+
+2026-04-12 : 01.00.00 : Ingo
+
+  Initial release.
+
+2026-12-13 : 01.01.00 : Ingo
+
+  Compliance switched to Retro-Frame 1.1; bugfixes (see below).
+
+
+Bufixes in release 01.01
+-------------------------------------------------------------------------------
+
+Version 01.01.00:
+
+- Fixed wrong parsing of TAB parenthesis.
+- Fixed wrong processing of tailing commas in PRINT statements.
+- Fixed missing reset of output column on line input.
