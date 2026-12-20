@@ -3,4 +3,7 @@ RECMA55 BACKLOG
 ===============================================================================
 
 FOR-NEXT (see ECMA-55 chapter 13)
-- Assert no control transfer into for-body (see ECMA-55 chapter 13.4)
+- Assert no control transfer into for-body (see ECMA-55 chapter 13.4).
+
+FLOATING POINT NUMBERS
+- Test edge cases.
