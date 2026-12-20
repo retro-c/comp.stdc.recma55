@@ -14,7 +14,7 @@
  *  Repository:    <http://source.retro-c.net/comp.stdc.recma55>
  *  File:          /src/recma55.c//
  *  Version:       01.02.00
- *  Environments:  C90, ASCII-CP
+ *  Environments:  C90 [ TCC ], ASCII-CP
  *  Compliance:    Retro-Frame 1.1
  *  License:       MIT
  *
@@ -444,6 +444,30 @@ struct RECMA55_INPUT_BUF {
 
 /*****************************************************************************************
  *
+ *  F L O A T I N G   P O I N T   E X C E P T I O N   H A N D L E R
+ *
+ *****************************************************************************************/
+
+
+#if defined (__TURBOC__)
+
+int matherr(struct exception *pException)
+{
+	switch (pException->type)
+	{
+	case OVERFLOW:
+	case UNDERFLOW:
+	case TLOSS:
+		
+		return 1;
+	}
+}
+
+#endif
+
+
+/*****************************************************************************************
+ *
  *  E R R O R   H A N D L E R
  *
  *****************************************************************************************/
@@ -703,7 +727,7 @@ static RECMA55_NUM L_ExprOpInv(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM arg1, R
 			return RECMA55_NUM_INFINITY;
 		}
 		
-		if (!value)
+		if (fabs(arg2) <= RECMA55_NUM_EPSILON)
 		{
 			return RECMA55_NUM_IS_NEG(arg2) ? 0.0 : RECMA55_NUM_INFINITY;
 		}
@@ -760,7 +784,7 @@ static RECMA55_NUM L_ExprOpInv(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM arg1, R
 		value &= mask;
 	}
 	
-	return arg2;
+	return fIsNeg ? -arg2 : arg2;
 }
 
 

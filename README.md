@@ -3,7 +3,7 @@
 **Endeavor: Retro-C**  
 **Repository: \<[http://source.retro-c.net/comp.stdc.recma55](http://source.retro-c.net/comp.stdc.recma55)\>**  
 **Version: 1.2.0**  
-**Environments: C90, ASCII-CP**  
+**Environments: C90 [ TCC ], ASCII-CP**  
 **Compliance: Retro-Frame 1.1**  
 **License: MIT (see `LICENSE`)**  
 
