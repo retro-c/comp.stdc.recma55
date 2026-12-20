@@ -18,7 +18,7 @@ Relase history
 
   Use double as default floating point type (define RECMA55_FLOAT on compile to
   use float instead); minor adoptions for Turbo C support; GCC / GNU make will
-  now support debug and release targets; "ENVINFO" option added; bugfixes (see
+  now support debug and release targets; "-INFO" option added; bugfixes (see
   below).
 
 
