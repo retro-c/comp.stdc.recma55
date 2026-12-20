@@ -6,32 +6,32 @@ RECMA55 TEST ENVIRONMENTS
 GCC 15.2.0
 -------------------------------------------------------------------------------
 
-Command line build from build\gcc\Makefile
+Command line build from build\gcc\Makefile:
 
 Target       Compiled on     Runs on
------------  --------------  --------------------------
-Debug        Ubuntu 26.04.1  Ubuntu 26.04.1
-Release      Ubuntu 26.04.1  Ubuntu 26.04.1
+-----------  --------------  --------------
+debug        Ubuntu 26.04.1  Ubuntu 26.04.1
+release      Ubuntu 26.04.1  Ubuntu 26.04.1
 
 
 GCC 13.4.0
 -------------------------------------------------------------------------------
 
-Command line build from build\gcc\Makefile
+Command line build from build\gcc\Makefile:
 
 Target       Compiled on     Runs on
------------  --------------  --------------------------
-Debug        Cygwin64        Cygwin64
-Release      Cygwin64        Cygwin64
+-----------  --------------  --------------
+debug        Cygwin64        Cygwin64
+release      Cygwin64        Cygwin64
 
 
 Visual Studio 2026
 -------------------------------------------------------------------------------
 
-IDE build from build\Visual Studio 2026\recma55.slnx
+IDE build from build\Visual Studio 2026\recma55.slnx:
 
 Target       Compiled on     Runs on
------------  --------------  --------------------------
+-----------  --------------  --------------
 x86 Debug    Windows 11      Windows 11
 x86 Release  Windows 11      Windows 11
 x64 Debug    Windows 11      Windows 11
@@ -41,20 +41,20 @@ x64 Release  Windows 11      Windows 11
 Visual Studio / Visual C++ 6
 -------------------------------------------------------------------------------
 
-IDE build from build\Visual Studio 6\recma55.dsw
+IDE build from build\Visual Studio 6\recma55.dsw:
 
 Target       Compiled on     Runs on
------------  --------------  --------------------------
+-----------  --------------  --------------
 Debug        Windows 2000    Windows 2000
 Release      Windows 2000    Windows 2000
 
 
-Turbo C 2.01
+Turbo C 2.0
 -------------------------------------------------------------------------------
 
-Command line build from build\TC\BUILD.BAT
+Command line build from build\TC\BUILD.BAT:
 
 Target       Compiled on     Runs on
------------  --------------  --------------------------
-Debug        Windows 2000    Windows 2000, MS-DOS v6.20
-Release      Windows 2000    Windows 2000, MS-DOS v6.20
+-----------  --------------  --------------
+DEBUG        MS-DOS v6.20    MS-DOS v6.20
+RELEASE      MS-DOS v6.20    MS-DOS v6.20
