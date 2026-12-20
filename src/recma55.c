@@ -13,8 +13,8 @@
  *
  *  Repository:    <http://source.retro-c.net/comp.stdc.recma55>
  *  File:          /src/recma55.c//
- *  Version:       01.01.00
- *  Environments:  C90, ASCII-CP
+ *  Version:       01.02!00 (dev)
+ *  Environments:  C90 [ TCC ], ASCII-CP
  *  Compliance:    Retro-Frame 1.1
  *  License:       MIT
  *
@@ -51,6 +51,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <time.h>
+#include <signal.h>
 
 
 /*****************************************************************************************
@@ -125,7 +126,7 @@
 
 
 #define RECMA55_COPYRIGHT                 "Copyright (c) 2026 Ingo Boehmer <ingo@retro-leisure.net>"
-#define RECMA55_VERSION                   "1.1.0"
+#define RECMA55_VERSION                   "1.2!0 (dev)"
 
 #define RECMA55_INPUT_PROMPT              "? "
 
@@ -135,11 +136,16 @@
 
 #define RECMA55_UINT_MAX                  (~(RECMA55_UINT)0)
 
-#if !defined (RECMA55_DOUBLE) && !defined (RECMA55_HUGE_VAL)
-#ifndef INFINITY
-#error INFINITY not defined (consider using -DRECMA55_DOUBLE or see C90 chapter 7.5 and try -DRECMA55_HUGE_VAL)
+#if defined (RECMA55_FLOAT)
+#define RECMA55_NUM_EPSILON               FLT_EPSILON
+#else
+#define RECMA55_NUM_EPSILON               DBL_EPSILON
 #endif
+
+#if defined (RECMA55_FLOAT) && defined (INFINITY)
 #define RECMA55_NUM_INFINITY              ((RECMA55_NUM)INFINITY)
+#elif defined (RECMA55_FLOAT) && defined (HUGE_VALF)
+#define RECMA55_NUM_INFINITY              ((RECMA55_NUM)HUGE_VALF)
 #else
 #define RECMA55_NUM_INFINITY              ((RECMA55_NUM)HUGE_VAL)
 #endif
@@ -152,15 +158,15 @@
  *****************************************************************************************/
 
 
-#if !defined (RECMA55_DOUBLE)
-typedef float RECMA55_NUM;          /* ECMA-55 compliant numeric type (see ECMA-55 chapter 6.4) */
+#if defined (RECMA55_FLOAT)
+typedef float RECMA55_NUM;   /* define RECMA55_FLOAT in order to use float instead of double */
 #else
-typedef double RECMA55_NUM;         /* define RECMA55_DOUBLE in order to use double instead of float */
+typedef double RECMA55_NUM;  /* ECMA-55 compliant numeric type (see ECMA-55 chapter 6.4) */
 #endif
 
 typedef unsigned int RECMA55_UINT;  /* general, internally used unsigned integer (e.g. to represent line numbers) */
 
-typedef int RECMA55_BOOL;           /* C90 does not provide type _Bool */
+typedef int RECMA55_BOOL;  /* C90 does not provide type _Bool */
 
 
 typedef enum RECMA55_STATE {
@@ -354,6 +360,7 @@ struct RECMA55_RUN_CTX {
 	RECMA55_UINT fOutput;       /* set on first output */
 	RECMA55_BOOL fNoIncrement;  /* used temporarily on FOR/NEXT execution */
 	RECMA55_BOOL fAbort;
+	int printPrecision;
 	struct RECMA55_USER_FUNC tUserFunc[26];
 	struct {
 		RECMA55_UINT base;
@@ -429,6 +436,26 @@ struct RECMA55_INPUT_BUF {
 	char sStr[RECMA55_INPUT_BUF_LEN + 1];
 	RECMA55_UINT len;
 };
+
+
+/*****************************************************************************************
+ *
+ *  F L O A T I N G   P O I N T   E X C E P T I O N   H A N D L E R
+ *
+ *****************************************************************************************/
+
+
+#if defined (__TURBOC__)
+
+int matherr(struct exception *pException)
+{
+	if (pException->type == OVERFLOW)
+	{
+		return 1;
+	}
+}
+
+#endif
 
 
 /*****************************************************************************************
@@ -593,9 +620,9 @@ static RECMA55_NUM L_ExprOpDiv(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM arg1, R
 		return RECMA55_NUM_INFINITY;
 	}
 	
-	if (arg2 == 0.0)
+	if (fabs(arg2) <= RECMA55_NUM_EPSILON)
 	{
-		return (arg1 >= 0.0) ? RECMA55_NUM_INFINITY : -RECMA55_NUM_INFINITY;
+		return signbit(arg1) ? -RECMA55_NUM_INFINITY : RECMA55_NUM_INFINITY;
 	}
 	
 	return arg1 / arg2;
@@ -604,22 +631,23 @@ static RECMA55_NUM L_ExprOpDiv(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM arg1, R
 
 static RECMA55_NUM L_ExprOpInv(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM arg1, RECMA55_NUM arg2)
 {
-	RECMA55_UINT value;
-	RECMA55_UINT mask;
+	unsigned long value;
+	unsigned long mask;
+	int fNegative;
 	
 	if (pCtx->fAbort)
 	{
 		return RECMA55_NUM_INFINITY;
 	}
 	
-	if (arg1 == 0.0)
+	if (fabs(arg1) <= RECMA55_NUM_EPSILON)
 	{
-		if (arg2 == 0.0)
+		if (fabs(arg2) <= RECMA55_NUM_EPSILON)
 		{
 			return 1.0;  /* see ECMA-55 chapter 8.4 */
 		}
 		
-		if (arg2 < 0.0)
+		if (signbit(arg2))
 		{
 			return RECMA55_NUM_INFINITY;  /* see ECMA-55 chapter 8.5 */
 		}
@@ -627,11 +655,11 @@ static RECMA55_NUM L_ExprOpInv(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM arg1, R
 		return 0.0;
 	}
 	
-	value = (RECMA55_UINT)arg2;
+	value = (unsigned long)arg2;
 	
 	if ((RECMA55_NUM)value != arg2)
 	{
-		if (arg1 < 0.0)
+		if (signbit(arg1))
 		{
 			L_RunTimeErrorMsg(pCtx->pLineCur->sLineNum, "INVALID EXPONENTIATION");  /* see ECMA-55 chapter 8.5 */
 			pCtx->fAbort = 1;
@@ -648,6 +676,20 @@ static RECMA55_NUM L_ExprOpInv(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM arg1, R
 	while (mask < value)
 	{
 		mask = (mask << 1) | 1;
+	}
+	
+	fNegative = 0;
+	
+	if (signbit(arg1))
+	{
+		if (value & 1)
+		{
+			fNegative = 1;
+		}
+		else
+		{
+			arg1 = -arg1;
+		}
 	}
 	
 	arg2 = 1.0;
@@ -893,7 +935,7 @@ static RECMA55_UINT L_PrintComma(RECMA55_UINT outputCol, RECMA55_UINT commaCount
 }
 
 
-static RECMA55_UINT L_PrintNum(RECMA55_UINT outputCol, RECMA55_NUM num)
+static RECMA55_UINT L_PrintNum(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM num)
 {
 	char sBuf[RECMA55_NUM_PRECISION + RECMA55_NUM_EXP_LEN_MAX + 5];  /* sign + digit + full-stop + (RECMA55_NUM_PRECISION - 1) digits + 'E' + sign + up to RECMA55_NUM_EXP_LEN_MAX digits + '\0' */
 	int exp;
@@ -908,7 +950,7 @@ static RECMA55_UINT L_PrintNum(RECMA55_UINT outputCol, RECMA55_NUM num)
 	}
 	else
 	{
-		sprintf(sBuf, "% .*E", RECMA55_NUM_PRECISION - 1, num);
+		sprintf(sBuf, "% .*E", pCtx->printPrecision, num);
 		
 		if (sBuf[1] == '0')
 		{
@@ -936,7 +978,7 @@ static RECMA55_UINT L_PrintNum(RECMA55_UINT outputCol, RECMA55_NUM num)
 			
 			if (len - pos > RECMA55_EXRAD_WIDTH)
 			{
-				sprintf(sBuf, "%cHUGE-VAL", (num < 0) ? '-' : ' ');
+				sprintf(sBuf, "%cINFINITY", (num < 0) ? '-' : ' ');
 			}
 			else
 			{
@@ -1013,11 +1055,11 @@ static RECMA55_UINT L_PrintNum(RECMA55_UINT outputCol, RECMA55_NUM num)
 		}
 	}
 	
-	outputCol = L_PreparePrint(outputCol, (RECMA55_UINT)strlen(sBuf) + 1);
+	pCtx->outputCol = L_PreparePrint(pCtx->outputCol, (RECMA55_UINT)strlen(sBuf) + 1);
 	
 	printf("%s ", sBuf);
 	
-	return outputCol;
+	return pCtx->outputCol;
 }
 
 
@@ -1581,7 +1623,7 @@ static RECMA55_NUM RECMA55_FuncLOG(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM arg
 		return RECMA55_NUM_INFINITY;
 	}
 	
-	if (arg <= 0.0)
+	if (arg <= RECMA55_NUM_EPSILON)
 	{
 		L_RunTimeErrorMsg(pCtx->pLineCur->sLineNum, "LOG FUNC ARGUMENT IS LESS OR EQUAL THAN ZERO");  /* see ECMA-55 chapter 9.5 */
 		pCtx->fAbort = 1;
@@ -1610,12 +1652,12 @@ static RECMA55_NUM RECMA55_FuncSGN(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM arg
 		return RECMA55_NUM_INFINITY;
 	}
 	
-	if (arg == 0.0)
+	if (fabs(arg) <= RECMA55_NUM_EPSILON)
 	{
 		return 0.0;
 	}
 	
-	return (RECMA55_NUM)((arg > 0.0) ? 1.0 : -1.0);
+	return (RECMA55_NUM)(signbit(arg) ? -1.0 : 1.0);
 }
 
 
@@ -1637,9 +1679,14 @@ static RECMA55_NUM RECMA55_FuncSQR(struct RECMA55_RUN_CTX *pCtx, RECMA55_NUM arg
 		return RECMA55_NUM_INFINITY;
 	}
 	
-	if (arg < 0.0)
+	if (fabs(arg) <= RECMA55_NUM_EPSILON)
 	{
-		L_RunTimeErrorMsg(pCtx->pLineCur->sLineNum, "LOG FUNC ARGUMENT IS LESS OR EQUAL THAN ZERO");  /* see ECMA-55 chapter 9.5 */
+		return 0.0;
+	}
+	
+	if (signbit(arg))
+	{
+		L_RunTimeErrorMsg(pCtx->pLineCur->sLineNum, "SQR FUNC ARGUMENT IS LESS THAN ZERO");  /* see ECMA-55 chapter 9.5 */
 		pCtx->fAbort = 1;
 		return RECMA55_NUM_INFINITY;
 	}
@@ -1731,6 +1778,7 @@ static const struct RECMA55_FUNC* L_LookupFunc(const char *sLine, RECMA55_UINT *
 
 static const char* L_ParseNumRep(const char *sLine, RECMA55_UINT *pPos, RECMA55_NUM *pNum)
 {
+	const char *sStartPtr;
 	char *sEndPtr;
 	double num;
 	RECMA55_UINT pos;
@@ -1749,14 +1797,20 @@ static const char* L_ParseNumRep(const char *sLine, RECMA55_UINT *pPos, RECMA55_
 	{
 		/* in any other case, use strtod() for numeric representation: */
 		
-		num = strtod(&sLine[pos], &sEndPtr);
+		sStartPtr = &sLine[pos];
 		
-		if (sEndPtr == &sLine[pos])
+		num = strtod(sStartPtr, &sEndPtr);
+		
+		if (sEndPtr == sStartPtr)
 		{
 			return "NUMERIC CONSTANT EXPECTED";
 		}
 		
-		pos += (RECMA55_UINT)(sEndPtr - &sLine[pos]);
+		do
+		{
+			++pos;
+		}
+		while (++sStartPtr != sEndPtr);
 	}
 	
 	/* skip trailing spaces: */
@@ -4034,7 +4088,7 @@ static RECMA55_STATE RECMA55_ExecStatementPRINT(struct RECMA55_RUN_CTX *pCtx)
 			}
 			else
 			{
-				pCtx->outputCol = L_PrintNum(pCtx->outputCol, num);
+				pCtx->outputCol = L_PrintNum(pCtx, num);
 			}
 		}
 	}
@@ -4858,6 +4912,36 @@ static RECMA55_BOOL L_Load(struct RECMA55_PREPARE_CTX *pPrepareCtx, FILE *pFile,
 }
 
 
+static RECMA55_BOOL L_PrepareCtx(struct RECMA55_RUN_CTX *pCtx)
+{
+	char sBuf[RECMA55_NUM_PRECISION + RECMA55_NUM_EXP_LEN_MAX + 5];  /* sign + digit + full-stop + (RECMA55_NUM_PRECISION - 1) digits + 'E' + sign + up to RECMA55_NUM_EXP_LEN_MAX digits + '\0' */
+	
+	/* determine printPrecision parameter: */
+	
+	pCtx->printPrecision = RECMA55_NUM_PRECISION - 1;
+	
+	sprintf(sBuf, "% .*E", pCtx->printPrecision, 1.0);
+	
+	if ((sBuf[RECMA55_NUM_PRECISION + 3] == '+') || (sBuf[RECMA55_NUM_PRECISION + 3] == '-'))
+	{
+		return 1;  /* this is the expected behavior */
+	}
+	
+	/* try again with increased printPrecision if compiler counts leading digit to the precision: */
+	
+	sprintf(sBuf, "% .*E", ++pCtx->printPrecision, 1.0);
+	
+	if ((sBuf[RECMA55_NUM_PRECISION + 3] == '+') || (sBuf[RECMA55_NUM_PRECISION + 3] == '-'))
+	{
+		return 1;  /* this is the alternative behavior */
+	}
+	
+	fprintf(stderr, "\nINTERNAL ERROR: UNSUPPORTED COMPILER DETECTED AT RUNTIME\n");
+	
+	return 0;
+}
+
+
 static RECMA55_BOOL L_Prepare(struct RECMA55_RUN_CTX *pRunCtx, const char *sPath, RECMA55_BOOL fSecurityLow)
 {
 	struct RECMA55_PREPARE_CTX ctx;
@@ -4966,6 +5050,7 @@ int main(int argc, char *argv[])
 	struct RECMA55_RUN_CTX ctx;
 	RECMA55_BOOL fSecurityLow;
 	RECMA55_BOOL fNoBanner;
+	RECMA55_BOOL fEnvInfo;
 	RECMA55_BOOL fLicense;
 	RECMA55_BOOL fNoArg;
 	int exitCode;
@@ -4975,6 +5060,7 @@ int main(int argc, char *argv[])
 	
 	fSecurityLow = 0;
 	fNoBanner = 0;
+	fEnvInfo = 0;
 	fLicense = 0;
 	fNoArg = 0;
 	exitCode = EXIT_FAILURE;
@@ -4998,6 +5084,10 @@ int main(int argc, char *argv[])
 		{
 			fNoBanner = 1;
 			ctx.fOutput = 1;
+		}
+		else if (L_StrCmp(argv[argi], "-ENVINFO"))
+		{
+			fEnvInfo = 1;
 		}
 		else if (L_StrCmp(argv[argi], "-LICENSE"))
 		{
@@ -5046,6 +5136,14 @@ int main(int argc, char *argv[])
 		printf("Source: <http://source.retro-c.net/comp.stdc.recma55>\n");
 	}
 	
+	if (fEnvInfo)
+	{
+		printf("\nFloating point number characeristics:\n\n");
+		printf("Size:     %d bytes\n", (int)(sizeof (RECMA55_NUM)));
+		printf("Epsilon:  %f\n", (double)RECMA55_NUM_EPSILON);
+		printf("Infinity: %f\n", (double)RECMA55_NUM_INFINITY);
+	}
+	
 	if ((argc <= 1) || (argi != argc))
 	{
 		if (fNoArg)
@@ -5060,17 +5158,21 @@ int main(int argc, char *argv[])
 		printf("  -FULLCHAR      Allow usage of full character set\n");
 		printf("  -BATCH         Batch processing (non-interactive mode)\n");
 		printf("  -NOBANNER      Inhibit output of the banner at program start\n");
+		printf("  -ENVINFO       Output environment characteristics\n");
 		printf("  -LICENSE       Output license text\n");
 		printf("\nArguments:\n\n");
 		printf("  <input-file>   ECMA-55 compliant Minimal BASIC program\n");
 	}
 	else if (fNoArg)
 	{
-		if (L_Prepare(&ctx, argv[argc - 1], fSecurityLow))
+		if (L_PrepareCtx(&ctx))
 		{
-			if (L_Run(&ctx))
+			if (L_Prepare(&ctx, argv[argc - 1], fSecurityLow))
 			{
-				exitCode = EXIT_SUCCESS;
+				if (L_Run(&ctx))
+				{
+					exitCode = EXIT_SUCCESS;
+				}
 			}
 		}
 		

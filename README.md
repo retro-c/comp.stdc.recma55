@@ -2,7 +2,7 @@
 
 **Endeavor: Retro-C**  
 **Repository: \<[http://source.retro-c.net/comp.stdc.recma55](http://source.retro-c.net/comp.stdc.recma55)\>**  
-**Version: 1.1.0**  
+**Version: 1.2!0 (dev)**  
 **Environments: C90, ASCII-CP**  
 **Compliance: Retro-Frame 1.1**  
 **License: MIT (see `LICENSE`)**  
@@ -84,6 +84,21 @@ version which is offered.
 
 If you are using Visual Studio 6 respectively Visual C++ 6, you may open the
 workspace file `build/Visual Studio 6/recma55.dsw`.
+
+### Turbo C
+
+If you have the Borland Turbo C compiler installed, make sure that `TCC.EXE`
+and `TLINK.EXE` are located in the same directory, that all include files are
+located in the sub-directory `INCLUDE`, that all library files are located in
+the sub-directory `LIB` and that the startup code file C0H.OBJ is located
+either in the directory itself or the sub-directory `LIB` (this should always
+be given after installation).
+
+Change to the directory `build/TC/` and run the batch file `BUILD.BAT` passing
+the Turbo C directory (see above) as the one and only argument (for example
+`BUILD C:\\TC\\`).
+
+The executable is created and stored in `build\\TC\\BIN`.
 
 
 ## 3. Usage
