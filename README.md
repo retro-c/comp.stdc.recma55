@@ -50,11 +50,11 @@ You may, of course, create your own control files and include the source file
 from `src/` in order to build an executable. However, there are some control
 files for selected development environments provided in `build/`.
 
-### GCC / make
+### GCC / GNU make
 
-If you have the GNU Compiler Collection (GCC) and a make utility installed,
-change to the directory `build/gcc/` and run the make utility (e.g. by `make`
-or a similar command) in order to process the file `build/gcc/Makefile`.
+If you have the GNU Compiler Collection (GCC) and the GNU make utility
+installed, change to the directory `build/gcc/` and run the make utility (i.e.
+by typing `make`) in order to process the file `build/gcc/Makefile`.
 
 The following targets may be passed as an argument to `make`:
 
