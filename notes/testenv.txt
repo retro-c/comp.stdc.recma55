@@ -49,6 +49,17 @@ Debug        Windows 2000    Windows 2000
 Release      Windows 2000    Windows 2000
 
 
+Turbo C 2.01
+-------------------------------------------------------------------------------
+
+Command line build from build\TC\BUILD.BAT:
+
+Target       Compiled on     Runs on
+-----------  --------------  --------------
+DEBUG        Windows 2000    Windows 2000
+RELEASE      Windows 2000    Windows 2000
+
+
 Turbo C 2.0
 -------------------------------------------------------------------------------
 

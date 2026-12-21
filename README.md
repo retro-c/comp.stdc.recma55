@@ -64,7 +64,7 @@ The following targets may be passed as an argument to `make`:
 
 * `clean` will delete all existing build files.
 
-If no explicit targets are specified, both, the debug and the release version
+If no explicit targets are specified, both, the debug and the release version,
 will be built.
 
 ### Visual Studio
@@ -108,7 +108,7 @@ be given after installation).
 
 Change to the directory `build/TC/` and run the batch file `BUILD.BAT` passing
 the Turbo C directory (see above) as the one and only argument (for example
-`BUILD C:\\TC\\`).
+`BUILD C:\TC\`).
 
 Two executables are created: a debug version stored in `build/TC/DEBUG/` and
 a release version stored in `build/TC/RELEASE/`.
@@ -140,7 +140,7 @@ Arguments
 Options
 
 * `-SECURITY=LOW` sets the security level to low, which allows the usage of
-  insecure statements and functions (see section 4).
+  insecure statements and functions (see section 5).
 * `-FULLCHAR` allows usage of the full native character set. Note that when a
   string is entered on an `INPUT` statement, it may be necessary to enclose the
   string in double-quotes.
